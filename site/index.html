@@ -355,7 +355,12 @@ function renderGrid() {
     card.querySelector('.card-emoji').textContent = p.emoji || '📦';
     card.querySelector('.card-name').textContent = p.name;
     card.querySelector('.card-desc').textContent = p.desc;
-    card.querySelector('.price').textContent = p.price + ' ₽';
+    const isFree = p.price === 0;
+    card.querySelector('.price').textContent = isFree ? 'БЕСПЛАТНО' : (p.price + ' ₽');
+    if (isFree) {
+      card.querySelector('.price').style.color = '#7bed9f';
+      card.querySelector('.buy-btn').textContent = '🎉 Получить';
+    }
 
     const tagsEl = card.querySelector('.card-tags');
     (p.tags || []).forEach(t => {
@@ -384,6 +389,12 @@ async function loadProducts() {
 let currentProduct = null;
 
 function openModal(p) {
+  // Бесплатный товар → сразу открыть бота
+  if (p.price === 0) {
+    window.open('https://t.me/Pleaselil_bot?start=free_' + p.id, '_blank');
+    return;
+  }
+
   currentProduct = p;
   const orderId = Math.random().toString(36).slice(2, 8);
 
