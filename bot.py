@@ -66,16 +66,16 @@ CONFIG_PATH = os.path.join(BASE, "config.json")
 
 # products — сопоставление id → файл (в папке bot/products/)
 PRODUCTS = {
-    "wishlist":  {"name": "Новогодний вишлист", "file": "wishlist.zip",  "price": 500},
-    "rose":      {"name": "Роза 3D",            "file": "rose.zip",      "price": 800},
-    "eye":       {"name": "ASCII-глаз",         "file": "eye.zip",       "price": 300},
-    "tree":      {"name": "Ёлка 3D",            "file": "tree.zip",      "price": 800},
-    "aimtrainer": {"name": "Aim Trainer",       "file": "aimtrainer.zip", "price": 500},
-    "newyear":   {"name": "Новогодний шар",     "file": "newyear.zip",   "price": 1000},
-    "portfolio": {"name": "Портфолио-шаблон",   "file": "portfolio.zip", "price": 500},
-    "landing":   {"name": "Лендинг под ключ",   "file": "landing.zip",   "price": 1000},
-    "tg_bot":    {"name": "Telegram-бот",       "file": "tg_bot.zip",    "price": 500},
-    "keyboard3d": {"name": "Интерактивная 3D-клавиатура", "file": "keyboard3d.zip", "price": 800},
+    "wishlist":  {"name": "Новогодний вишлист", "file": "wishlist.zip",  "price": 300},
+    "rose":      {"name": "Роза 3D",            "file": "rose.zip",      "price": 300},
+    "eye":       {"name": "ASCII-глаз",         "file": "eye.zip",       "price": 250},
+    "tree":      {"name": "Ёлка 3D",            "file": "tree.zip",      "price": 300},
+    "aimtrainer": {"name": "Aim Trainer",       "file": "aimtrainer.zip", "price": 300},
+    "newyear":   {"name": "Новогодний шар",     "file": "newyear.zip",   "price": 300},
+    "portfolio": {"name": "Портфолио-шаблон",   "file": "portfolio.zip", "price": 250},
+    "landing":   {"name": "Лендинг под ключ",   "file": "landing.zip",   "price": 300},
+    "tg_bot":    {"name": "Telegram-бот",       "file": "tg_bot.zip",    "price": 300},
+    "keyboard3d": {"name": "Интерактивная 3D-клавиатура", "file": "keyboard3d.zip", "price": 300},
     # 📱 ТЕЛЕФОН (бесплатно пока)
     "m_rose":     {"name": "Роза 3D (Android)",        "file": "m_rose.apk",     "price": 0},
     "m_newyear":  {"name": "Новогодний шар (Android)", "file": "m_newyear.apk",  "price": 0},
