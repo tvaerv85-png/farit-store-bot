@@ -76,6 +76,7 @@ PRODUCTS = {
     "landing":   {"name": "Лендинг под ключ",   "file": "landing.zip",   "price": 300},
     "tg_bot":    {"name": "Telegram-бот",       "file": "tg_bot.zip",    "price": 300},
     "keyboard3d": {"name": "Интерактивная 3D-клавиатура", "file": "keyboard3d.zip", "price": 300},
+    "pcmonitor": {"name": "Монитор ПК (CPU/RAM/диск)", "file": "pcmonitor.zip", "price": 300},
     # 📱 ТЕЛЕФОН (бесплатно пока)
     "m_rose":     {"name": "Роза 3D (Android)",        "file": "m_rose.apk",     "price": 0},
     "m_newyear":  {"name": "Новогодний шар (Android)", "file": "m_newyear.apk",  "price": 0},
