@@ -73,6 +73,11 @@ PRODUCTS = {
     "landing":   {"name": "Лендинг под ключ",   "file": "landing.zip",   "price": 1000},
     "tg_bot":    {"name": "Telegram-бот",       "file": "tg_bot.zip",    "price": 500},
     "keyboard3d": {"name": "Интерактивная 3D-клавиатура", "file": "keyboard3d.zip", "price": 800},
+    # 📱 ТЕЛЕФОН (бесплатно пока)
+    "m_rose":     {"name": "Роза 3D (Android)",        "file": "m_rose.apk",     "price": 0},
+    "m_newyear":  {"name": "Новогодний шар (Android)", "file": "m_newyear.apk",  "price": 0},
+    "m_wishlist": {"name": "Вишлист (Android)",        "file": "m_wishlist.apk", "price": 0},
+    "m_tree":     {"name": "Ёлка 3D (Android)",        "file": "m_tree.apk",     "price": 0},
 }
 
 # Автовыдача: True — выдавать сразу после скриншота
