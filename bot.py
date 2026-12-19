@@ -26,6 +26,35 @@ from telebot import types
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import orders
 
+# === Хранилище регистрации ===
+USERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users.json")
+
+
+def load_users():
+    try:
+        with open(USERS_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_users(users):
+    with open(USERS_FILE, "w", encoding="utf-8") as f:
+        json.dump(users, f, ensure_ascii=False, indent=2)
+
+
+def is_registered(uid):
+    return str(uid) in load_users()
+
+
+def register_user(uid, name):
+    users = load_users()
+    users[str(uid)] = {
+        "name": name,
+        "registered": time.time(),
+    }
+    save_users(users)
+
 # =============================================================================
 #  КОНФИГ
 # =============================================================================
@@ -125,6 +154,16 @@ def product_files_dir():
 # =============================================================================
 @bot.message_handler(commands=["start"])
 def cmd_start(m):
+    if not is_registered(m.from_user.id):
+        # просим имя
+        bot.send_message(
+            m.chat.id,
+            "👋 Добро пожаловать в <b>Farit Store</b>!\n\n"
+            "Для начала — напиши своё <b>имя</b> для регистрации."
+        )
+        bot.register_next_step_handler(m, register_name)
+        return
+
     text = (
         "👋 <b>Farit Store</b>\n\n"
         "Здесь можно купить готовые цифровые продукты:\n"
@@ -134,6 +173,34 @@ def cmd_start(m):
         "После проверки получишь файл."
     )
     bot.send_message(m.chat.id, text, reply_markup=main_menu())
+
+
+def register_name(m):
+    name = (m.text or "").strip()
+    if len(name) < 2:
+        bot.send_message(m.chat.id, "❌ Имя слишком короткое. Напиши ещё раз:")
+        bot.register_next_step_handler(m, register_name)
+        return
+
+    register_user(m.from_user.id, name)
+    bot.send_message(
+        m.chat.id,
+        f"✅ <b>Регистрация пройдена!</b>\n\n"
+        f"👤 Имя: <b>{name}</b>\n\n"
+        f"Теперь можно покупать. Нажми «🛒 Купить»."
+    )
+
+
+def require_registration(m):
+    """Проверяет регистрацию. Возвращает True если зарегистрирован."""
+    if is_registered(m.from_user.id):
+        return True
+    bot.send_message(
+        m.chat.id,
+        "⚠️ Сначала зарегистрируйся.\n"
+        "Напиши /start и введи имя."
+    )
+    return False
 
 
 # =============================================================================
@@ -161,6 +228,8 @@ def cmd_help(m):
 # =============================================================================
 @bot.message_handler(func=lambda m: m.text == "🛒 Купить")
 def cmd_buy(m):
+    if not require_registration(m):
+        return
     kb = types.InlineKeyboardMarkup()
     for pid, p in PRODUCTS.items():
         kb.add(types.InlineKeyboardButton(
@@ -241,6 +310,9 @@ def cb_buy(call):
 # =============================================================================
 @bot.message_handler(content_types=["photo"])
 def on_photo(m):
+    if not is_registered(m.from_user.id):
+        bot.reply_to(m, "⚠️ Сначала зарегистрируйся: /start")
+        return
     # ищем в подписи номер заказа
     caption = (m.caption or "").strip()
 
@@ -285,6 +357,42 @@ def on_photo(m):
         f"📦 Товар: <b>{order['product_name']}</b>\n"
         f"💰 Сумма: {order['price']} ₽"
     )
+
+    # ===== OCR-ПРОВЕРКА СКРИНШОТА =====
+    ocr_ok = False
+    ocr_reason = ""
+    try:
+        import tempfile
+        from ocr_check import check_payment
+
+        # скачиваем фото
+        fpath = bot.get_file(file_id).file_path
+        data = bot.download_file(fpath)
+        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".jpg")
+        tmp.write(data)
+        tmp.close()
+
+        result = check_payment(tmp.name, expected_amount=order["price"])
+        ocr_ok = result["ok"]
+        ocr_reason = result["reason"]
+
+        try:
+            import os as _os
+            _os.unlink(tmp.name)
+        except Exception:
+            pass
+    except Exception as e:
+        ocr_reason = f"OCR ошибка: {e}"
+
+    if not ocr_ok:
+        bot.reply_to(
+            m,
+            f"❌ <b>Скриншот не прошёл проверку</b>\n\n"
+            f"{ocr_reason}\n\n"
+            f"Нужно: скриншот с картой <code>2202 2082 0682 1325</code> "
+            f"и суммой <b>{order['price']} ₽</b>."
+        )
+        return
 
     if AUTO_DELIVER:
         # автовыдача — но уведомить админа
