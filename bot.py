@@ -11,7 +11,11 @@
   5. Админ: ✅ Подтвердить → бот отправляет файл покупателю
 
 Автовыдача (по желанию):
-  — если включить AUTO_DELIVER = True, бот сам выдаёт файл
+  — если включить AUTO_DELIVER = True
+
+# Промокод: если ввести FARIT — все товары бесплатно
+PROMO_CODE = "FARIT"
+PROMO_ACTIVE = False      # включается при вводе кода, бот сам выдаёт файл
     сразу после получения скриншота (и уведомляет админа)
 """
 
@@ -77,6 +81,9 @@ PRODUCTS = {
     "tg_bot":    {"name": "Telegram-бот",       "file": "tg_bot.zip",    "price": 300},
     "keyboard3d": {"name": "Интерактивная 3D-клавиатура", "file": "keyboard3d.zip", "price": 300},
     "pcmonitor": {"name": "Монитор ПК (CPU/RAM/диск)", "file": "pcmonitor.zip", "price": 300},
+    "typingtrainer": {"name": "Тренажёр печати", "file": "typingtrainer.zip", "price": 300},
+    "pomodoro": {"name": "Pomodoro Timer", "file": "pomodoro.zip", "price": 250},
+    "quicknotes": {"name": "Быстрые заметки", "file": "quicknotes.zip", "price": 300},
     # 📱 ТЕЛЕФОН (бесплатно пока)
     "m_rose":     {"name": "Роза 3D (Android)",        "file": "m_rose.apk",     "price": 0},
     "m_newyear":  {"name": "Новогодний шар (Android)", "file": "m_newyear.apk",  "price": 0},
@@ -86,6 +93,10 @@ PRODUCTS = {
 
 # Автовыдача: True — выдавать сразу после скриншота
 AUTO_DELIVER = True
+
+# Промокод: если ввести FARIT — все товары бесплатно
+PROMO_CODE = "FARIT"
+PROMO_ACTIVE = False      # включается при вводе кода
 
 
 def load_config():
@@ -215,6 +226,23 @@ def require_registration(m):
 # =============================================================================
 #  /help
 # =============================================================================
+@bot.message_handler(commands=["promo"])
+def cmd_promo(m):
+    """Активировать промокод: /promo FARIT"""
+    parts = (m.text or "").split()
+    if len(parts) < 2:
+        bot.send_message(m.chat.id, "Использование: /promo FARIT")
+        return
+    code = parts[1].strip().upper()
+    global PROMO_ACTIVE
+    if code == PROMO_CODE:
+        PROMO_ACTIVE = True
+        bot.send_message(m.chat.id,
+            "🎁 <b>Промокод активирован!</b>\n\n💚 Все товары бесплатно. Жми «🛒 Купить».")
+    else:
+        bot.send_message(m.chat.id, "❌ Неверный промокод.")
+
+
 @bot.message_handler(commands=["help"])
 def cmd_help(m):
     text = (
@@ -287,9 +315,19 @@ def cb_buy(call):
         bot.answer_callback_query(call.id, "Товар не найден")
         return
 
-    oid = orders.create(pid, p["name"], p["price"],
+    oid = orders.create(pid, p["name"], 0 if PROMO_ACTIVE else p["price"],
                         call.from_user.id,
                         call.from_user.first_name or str(call.from_user.id))
+
+    # ПРОМОКОД: всё бесплатно
+    if PROMO_ACTIVE:
+        bot.answer_callback_query(call.id, "Промокод FARIT")
+        bot.send_message(
+            call.message.chat.id,
+            f"🎁 <b>{p['name']}</b>\n\n💚 Бесплатно (промокод FARIT)\n🧾 <code>#{oid}</code>\n\n⏳ Отправляю файл…"
+        )
+        deliver(oid, call.message.chat.id)
+        return
 
     text = (
         f"🛒 <b>{p['name']}</b>\n\n"
