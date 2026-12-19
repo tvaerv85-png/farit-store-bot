@@ -162,20 +162,6 @@ def product_files_dir():
 # =============================================================================
 @bot.message_handler(commands=["start"])
 def cmd_start(m):
-    # deep link: /start free_m_rose
-    parts = (m.text or "").split()
-    if len(parts) > 1 and parts[1].startswith("free_"):
-        pid = parts[1][5:]
-        p = PRODUCTS.get(pid)
-        if p and p.get("price", 0) == 0:
-            if not is_registered(m.from_user.id):
-                bot.send_message(m.chat.id,
-                    "👋 Сначала напиши своё <b>имя</b> для регистрации — потом получишь файл.")
-                bot.register_next_step_handler(m, lambda msg: register_name_then_free(msg, pid))
-                return
-            send_free(m, pid)
-            return
-
     if not is_registered(m.from_user.id):
         # просим имя
         bot.send_message(
@@ -211,31 +197,6 @@ def register_name(m):
         f"👤 Имя: <b>{name}</b>\n\n"
         f"Теперь можно покупать. Нажми «🛒 Купить»."
     )
-
-
-def register_name_then_free(m, pid):
-    name = (m.text or "").strip()
-    if len(name) < 2:
-        bot.send_message(m.chat.id, "❌ Имя слишком короткое. Напиши ещё раз:")
-        bot.register_next_step_handler(m, lambda msg: register_name_then_free(msg, pid))
-        return
-    register_user(m.from_user.id, name)
-    bot.send_message(m.chat.id, f"✅ Зарегистрирован как <b>{name}</b>")
-    send_free(m, pid)
-
-
-def send_free(m, pid):
-    p = PRODUCTS.get(pid)
-    if not p:
-        bot.send_message(m.chat.id, "❌ Товар не найден.")
-        return
-    oid = orders.create(pid, p["name"], 0, m.from_user.id,
-                        m.from_user.first_name or str(m.from_user.id))
-    bot.send_message(
-        m.chat.id,
-        f"🎁 <b>{p['name']}</b>\n\n💚 Бесплатно!\n🧾 Заказ: <code>#{oid}</code>\n\n⏳ Отправляю файл…"
-    )
-    deliver(oid, m.chat.id)
 
 
 def require_registration(m):
@@ -328,19 +289,6 @@ def cb_buy(call):
     oid = orders.create(pid, p["name"], p["price"],
                         call.from_user.id,
                         call.from_user.first_name or str(call.from_user.id))
-
-    # ===== БЕСПЛАТНЫЙ ТОВАР (0 ₽) → выдать сразу, без оплаты =====
-    if p["price"] == 0:
-        bot.answer_callback_query(call.id, "Бесплатно")
-        bot.send_message(
-            call.message.chat.id,
-            f"🎁 <b>{p['name']}</b>\n\n"
-            f"💚 Цена: <b>БЕСПЛАТНО</b>\n"
-            f"🧾 Заказ: <code>#{oid}</code>\n\n"
-            "⏳ Отправляю файл…"
-        )
-        deliver(oid, call.message.chat.id)
-        return
 
     text = (
         f"🛒 <b>{p['name']}</b>\n\n"
