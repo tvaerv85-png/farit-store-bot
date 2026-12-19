@@ -619,6 +619,16 @@ def main():
             from flask import send_from_directory
             return send_from_directory(SITE_DIR, "index.html")
 
+        @app.route("/download/<pid>", methods=["GET"])
+        def download_apk(pid):
+            import os as _os
+            from flask import send_from_directory
+            p = PRODUCTS.get(pid)
+            if not p:
+                return "not found", 404
+            d = _os.path.join(BASE, "products")
+            return send_from_directory(d, p["file"], as_attachment=True)
+
         @app.route("/webhook", methods=["POST"])
         def webhook():
             if request.headers.get("content-type", "") == "application/json":
