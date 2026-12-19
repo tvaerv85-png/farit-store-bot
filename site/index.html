@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FARIT STORE — цифровые продукты</title>
 <style>
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+  .f-search, .f-select { background: var(--glass); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 11px 16px; font-size: 14px; font-family: inherit; outline: none; transition: .2s; backdrop-filter: blur(14px); }
+  .f-search { flex: 1 1 220px; }
+  .f-search::placeholder { color: var(--dim); }
+  .f-search:focus, .f-select:focus { border-color: var(--border-2); }
+  .f-select option { background: #12152a; color: #fff; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   :root {
@@ -146,7 +152,27 @@
   <section class="sec" id="catalog">
     <div class="sec-label">Каталог</div>
     <h2 class="sec-h">Что можно купить</h2>
-    <div class="grid" id="grid"></div>
+    <!-- ФИЛЬТРЫ -->
+<div class="filters" id="filters">
+  <input type="text" id="searchInput" placeholder="🔍 Поиск..." class="f-search">
+
+  <select id="priceFilter" class="f-select">
+    <option value="all">Все цены</option>
+    <option value="0-500">до 500 ₽</option>
+    <option value="500-1000">500 – 1000 ₽</option>
+    <option value="1000+">1000 ₽ и выше</option>
+  </select>
+
+  <select id="tagFilter" class="f-select">
+    <option value="all">Все типы</option>
+    <option value="HTML">HTML</option>
+    <option value="Three.js">Three.js</option>
+    <option value="Python">Python</option>
+    <option value="JS">JS</option>
+  </select>
+</div>
+
+<div class="grid" id="grid"></div>
   </section>
 
   <section class="sec" id="how">
@@ -235,7 +261,36 @@ function renderGrid() {
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
 
-  PRODUCTS.forEach(p => {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+  const priceSel = document.getElementById('priceFilter').value;
+  const tagSel = document.getElementById('tagFilter').value;
+
+  const filtered = PRODUCTS.filter(p => {
+    // поиск
+    if (q && !(p.name + ' ' + p.desc).toLowerCase().includes(q)) return false;
+
+    // цена
+    if (priceSel !== 'all') {
+      const pr = p.price;
+      if (priceSel === '0-500' && !(pr <= 500)) return false;
+      if (priceSel === '500-1000' && !(pr > 500 && pr <= 1000)) return false;
+      if (priceSel === '1000+' && !(pr >= 1000)) return false;
+    }
+
+    // тег
+    if (tagSel !== 'all') {
+      if (!(p.tags || []).includes(tagSel)) return false;
+    }
+
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--dim);padding:40px">Ничего не найдено 😕</div>';
+    return;
+  }
+
+  filtered.forEach(p => {
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
@@ -320,6 +375,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.id === 'modal') closeModal();
   });
   document.getElementById('refreshBtn').addEventListener('click', loadProducts);
+
+  // фильтры
+  ['searchInput', 'priceFilter', 'tagFilter'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', renderGrid);
+    if (el) el.addEventListener('change', renderGrid);
+  });
 
   loadProducts();
 });
