@@ -436,9 +436,19 @@ def main():
         bot.set_webhook(url=WEBHOOK_URL, drop_pending_updates=True)
         print(f"[WEBHOOK] установлен: {WEBHOOK_URL}")
 
+        import os as _os
+
+        SITE_DIR = _os.path.join(BASE, "site")
+
         @app.route("/", methods=["GET"])
         def health():
             return "Farit Store Bot OK"
+
+        @app.route("/shop", methods=["GET"])
+        def shop():
+            # отдаём витрину сайта
+            from flask import send_from_directory
+            return send_from_directory(SITE_DIR, "index.html")
 
         @app.route("/webhook", methods=["POST"])
         def webhook():
