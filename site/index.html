@@ -181,12 +181,7 @@
   <section class="sec" id="catalog">
     <div class="sec-label">Каталог</div>
     <h2 class="sec-h">Что можно купить</h2>
-    <!-- ПЛАТФОРМА: ПК / ТЕЛЕФОН -->
-<div class="platform-switch">
-  <button class="plat-btn active" data-platform="pc">💻 Для ПК</button>
-  <button class="plat-btn" data-platform="phone">📱 Для телефона</button>
-</div>
-
+  
   <!-- ФИЛЬТРЫ -->
 <div class="filters" id="filters">
   <input type="text" id="searchInput" placeholder="🔍 Поиск..." class="f-search">
@@ -294,11 +289,7 @@ const FALLBACK_PRODUCTS = [
   { id: 'landing',   name: 'Лендинг под ключ',   desc: 'Одностраничный сайт под услугу или товар.', price: 1000, emoji: '🚀', tags: ['HTML', 'JS'] },
   { id: 'tg_bot',    name: 'Telegram-бот',       desc: 'Простой бот на Python: эхо, команды, приём заявок.', price: 500, emoji: '🤖', tags: ['Python'] },
   { id: 'keyboard3d', name: '3D-клавиатура',     desc: 'Интерактивная 3D-клавиатура на Three.js.', price: 800, emoji: '⌨️', tags: ['Three.js'] },
-  // 📱 ТЕЛЕФОННЫЕ (пока бесплатно)
-  { id: 'm_rose',      name: 'Роза 3D (телефон)',     desc: '3D-роза на телефоне. APK-приложение.', price: 0, emoji: '🌹', tags: ['Android'], platform: 'phone' },
-  { id: 'm_newyear',   name: 'Новогодний шар (телефон)', desc: '3D-история на телефоне. APK-приложение.', price: 0, emoji: '🔮', tags: ['Android'], platform: 'phone' },
-  { id: 'm_wishlist',  name: 'Вишлист (телефон)',      desc: 'Список желаний на телефоне. APK-приложение.', price: 0, emoji: '🎁', tags: ['Android'], platform: 'phone' },
-  { id: 'm_tree',      name: 'Ёлка 3D (телефон)',      desc: 'Ёлка 3D на телефоне. APK-приложение.', price: 0, emoji: '🎄', tags: ['Android'], platform: 'phone' },
+
 ];
 
 function renderGrid() {
@@ -308,12 +299,9 @@ function renderGrid() {
   const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
   const priceSel = document.getElementById('priceFilter').value;
   const tagSel = document.getElementById('tagFilter').value;
-  const platform = document.querySelector('.plat-btn.active')?.dataset.platform || 'pc';
+
 
   const filtered = PRODUCTS.filter(p => {
-    // платформа
-    const pPlatform = p.platform || 'pc';
-    if (pPlatform !== platform) return false;
 
     // поиск
     if (q && !(p.name + ' ' + p.desc).toLowerCase().includes(q)) return false;
@@ -436,14 +424,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('refreshBtn').addEventListener('click', loadProducts);
 
-  // платформа (ПК / Телефон)
-  document.querySelectorAll('.plat-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.plat-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderGrid();
-    });
-  });
 
   // фильтры (с debounce для поиска)
   let _searchTimer = null;
