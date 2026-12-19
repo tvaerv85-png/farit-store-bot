@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import orders
 
 # === Хранилище регистрации ===
-USERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users.json")
+USERS_FILE = os.environ.get("USERS_FILE", "/data/users.json")
 
 
 def load_users():
@@ -39,6 +39,9 @@ def load_users():
 
 
 def save_users(users):
+    d = os.path.dirname(USERS_FILE)
+    if d:
+        os.makedirs(d, exist_ok=True)
     with open(USERS_FILE, "w", encoding="utf-8") as f:
         json.dump(users, f, ensure_ascii=False, indent=2)
 
