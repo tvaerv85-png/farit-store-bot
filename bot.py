@@ -558,6 +558,7 @@ def main():
             return "Farit Store Bot OK"
 
         @app.route("/shop", methods=["GET"])
+        @app.route("/shop/", methods=["GET"])
         def shop():
             # отдаём витрину сайта
             from flask import send_from_directory
