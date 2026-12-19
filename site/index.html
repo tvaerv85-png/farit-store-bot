@@ -5,8 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FARIT STORE — цифровые продукты</title>
 <style>
+  .platform-switch {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .plat-btn {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--glass);
+    color: var(--dim);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .25s;
+    backdrop-filter: blur(14px);
+  }
+  .plat-btn:hover { border-color: var(--border-2); color: var(--text); }
+  .plat-btn.active {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+    font-weight: 800;
+  }
   .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
-  .f-search, .f-select { background: var(--glass); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 11px 16px; font-size: 14px; font-family: inherit; outline: none; transition: .2s; backdrop-filter: blur(14px); }
+  .f-search, .f-select { background: var(--glass); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 11px 16px; font-size: 14px; font-family: inherit; outline: none; transition: .2s; }
   .f-search { flex: 1 1 220px; }
   .f-search::placeholder { color: var(--dim); }
   .f-search:focus, .f-select:focus { border-color: var(--border-2); }
@@ -47,15 +73,15 @@
 
   header { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; }
   .logo { font-weight: 800; font-size: 19px; letter-spacing: .16em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
-  .logo .mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--glass-2); border: 1px solid var(--border-2); font-size: 14px; backdrop-filter: blur(14px); }
+  .logo .mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--glass-2); border: 1px solid var(--border-2); font-size: 14px; }
   .logo .thin { font-weight: 300; color: var(--dim); }
 
   .nav-right { display: flex; align-items: center; gap: 10px; }
-  .glass-btn { background: var(--glass); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 10px 16px; font-size: 13px; font-family: inherit; cursor: pointer; backdrop-filter: blur(14px); transition: .25s; display: flex; align-items: center; gap: 8px; }
+  .glass-btn { background: var(--glass); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 10px 16px; font-size: 13px; font-family: inherit; cursor: pointer; transition: .25s; display: flex; align-items: center; gap: 8px; }
   .glass-btn:hover { border-color: var(--border-2); background: var(--glass-2); }
 
   .hero { padding: 70px 0 40px; text-align: center; }
-  .hero-tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(14px); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-bottom: 26px; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--border); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-bottom: 26px; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px #fff; animation: pulse 2s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
 
@@ -67,7 +93,7 @@
   .btn-solid:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(255,255,255,.22); }
   .btn-solid:active { transform: translateY(0) scale(.98); }
 
-  .btn-outline { background: var(--glass); border: 1px solid var(--border); color: var(--text); padding: 14px 30px; border-radius: 13px; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; font-family: inherit; backdrop-filter: blur(14px); transition: .25s; }
+  .btn-outline { background: var(--glass); border: 1px solid var(--border); color: var(--text); padding: 14px 30px; border-radius: 13px; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; font-family: inherit; transition: .25s; }
   .btn-outline:hover { border-color: var(--border-2); background: var(--glass-2); }
 
   .sec { padding: 46px 0; }
@@ -75,6 +101,7 @@
   .sec-h { font-size: clamp(24px, 4vw, 38px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 30px; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .card { content-visibility: auto; contain-intrinsic-size: 320px; }
   .card { position: relative; background: var(--glass); border: 1px solid var(--border); border-radius: 20px; padding: 24px; backdrop-filter: blur(18px); box-shadow: var(--shadow); transition: transform .3s, border-color .3s, background .3s; overflow: hidden; display: flex; flex-direction: column; }
   .card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 20% 0%, rgba(255,255,255,.10), transparent 55%); opacity: 0; transition: opacity .3s; pointer-events: none; }
   .card:hover { transform: translateY(-6px); border-color: var(--border-2); background: var(--glass-2); }
@@ -91,7 +118,7 @@
   .buy-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(255,255,255,.22); }
   .buy-btn:active { transform: scale(.97); }
 
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.72); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
   .modal.on { display: flex; }
   .modal-box { background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid var(--border-2); border-radius: 22px; max-width: 430px; width: 100%; padding: 30px; text-align: center; backdrop-filter: blur(26px); box-shadow: 0 40px 120px rgba(0,0,0,.8); animation: pop .28s cubic-bezier(.2,.9,.3,1.3); }
   @keyframes pop { from { opacity: 0; transform: scale(.92) translateY(10px); } to { opacity: 1; transform: none; } }
@@ -124,6 +151,8 @@
     .hero { padding: 46px 0 30px; }
     .nav-right .glass-btn span.txt { display: none; }
   }
+  /* Скрыть бейдж Netlify (если он вставлен) */
+  body > div[style*="position: fixed"][style*="bottom"], body > a[href*="netlify"], body > div[class*="netlify"], div[id*="netlify"], a[id*="netlify"], div[class*="powered"], a[class*="powered"] { display: none !important; }
 </style>
 </head>
 <body>
@@ -152,7 +181,13 @@
   <section class="sec" id="catalog">
     <div class="sec-label">Каталог</div>
     <h2 class="sec-h">Что можно купить</h2>
-    <!-- ФИЛЬТРЫ -->
+    <!-- ПЛАТФОРМА: ПК / ТЕЛЕФОН -->
+<div class="platform-switch">
+  <button class="plat-btn active" data-platform="pc">💻 Для ПК</button>
+  <button class="plat-btn" data-platform="phone">📱 Для телефона</button>
+</div>
+
+  <!-- ФИЛЬТРЫ -->
 <div class="filters" id="filters">
   <input type="text" id="searchInput" placeholder="🔍 Поиск..." class="f-search">
 
@@ -192,7 +227,7 @@
       <div class="card">
         <div class="card-emoji">3</div>
         <div class="card-name">Получи файл</div>
-        <div class="card-desc">Напиши в Telegram @Hackogram2 — пришлём ссылку.</div>
+        <div class="card-desc">Напиши в Telegram @Pleaselil_bot — пришлём ссылку.</div>
       </div>
     </div>
   </section>
@@ -224,12 +259,12 @@
     </div>
 
     <div class="pay-hint">
-      После перевода напиши в Telegram <b>@Hackogram2</b><br>
+      После перевода напиши в Telegram <b>@Pleaselil_bot</b><br>
       «оплатил заказ <span id="orderHint">—</span>»
     </div>
 
     <div class="modal-actions">
-      <a class="btn-modal btn-pay" id="tgBtn" href="https://t.me/Hackogram2" target="_blank">✈️ Написать в Telegram</a>
+      <a class="btn-modal btn-pay" id="tgBtn" href="https://t.me/Pleaselil_bot" target="_blank">✈️ Написать в Telegram</a>
       <button class="btn-modal btn-cancel" id="cancelBtn">Закрыть</button>
     </div>
     <div class="pay-status" id="payStatus"></div>
@@ -239,10 +274,14 @@
 <script>
 'use strict';
 
-const API_URL = window.SHOP_API_URL || 'http://127.0.0.1:8080';
+const API_URL = window.SHOP_API_URL || 'https://farit-store-bot-production.up.railway.app';
 const CARD_NUMBER = '2202 2082 0682 1325';
 
 let PRODUCTS = [];
+
+// Платформа для продуктов (по умолчанию PC)
+const PLATFORM_PC = 'pc';
+const PLATFORM_PHONE = 'phone';
 
 const FALLBACK_PRODUCTS = [
   { id: 'wishlist',  name: 'Новогодний вишлист', desc: 'Сайт со списком желаний и ссылкой для отправки. Премиум-дизайн.', price: 500, emoji: '🎁', tags: ['HTML', 'JS'] },
@@ -255,6 +294,11 @@ const FALLBACK_PRODUCTS = [
   { id: 'landing',   name: 'Лендинг под ключ',   desc: 'Одностраничный сайт под услугу или товар.', price: 1000, emoji: '🚀', tags: ['HTML', 'JS'] },
   { id: 'tg_bot',    name: 'Telegram-бот',       desc: 'Простой бот на Python: эхо, команды, приём заявок.', price: 500, emoji: '🤖', tags: ['Python'] },
   { id: 'keyboard3d', name: '3D-клавиатура',     desc: 'Интерактивная 3D-клавиатура на Three.js.', price: 800, emoji: '⌨️', tags: ['Three.js'] },
+  // 📱 ТЕЛЕФОННЫЕ (пока бесплатно)
+  { id: 'm_rose',      name: 'Роза 3D (телефон)',     desc: '3D-роза на телефоне. APK-приложение.', price: 0, emoji: '🌹', tags: ['Android'], platform: 'phone' },
+  { id: 'm_newyear',   name: 'Новогодний шар (телефон)', desc: '3D-история на телефоне. APK-приложение.', price: 0, emoji: '🔮', tags: ['Android'], platform: 'phone' },
+  { id: 'm_wishlist',  name: 'Вишлист (телефон)',      desc: 'Список желаний на телефоне. APK-приложение.', price: 0, emoji: '🎁', tags: ['Android'], platform: 'phone' },
+  { id: 'm_tree',      name: 'Ёлка 3D (телефон)',      desc: 'Ёлка 3D на телефоне. APK-приложение.', price: 0, emoji: '🎄', tags: ['Android'], platform: 'phone' },
 ];
 
 function renderGrid() {
@@ -264,8 +308,13 @@ function renderGrid() {
   const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
   const priceSel = document.getElementById('priceFilter').value;
   const tagSel = document.getElementById('tagFilter').value;
+  const platform = document.querySelector('.plat-btn.active')?.dataset.platform || 'pc';
 
   const filtered = PRODUCTS.filter(p => {
+    // платформа
+    const pPlatform = p.platform || 'pc';
+    if (pPlatform !== platform) return false;
+
     // поиск
     if (q && !(p.name + ' ' + p.desc).toLowerCase().includes(q)) return false;
 
@@ -376,10 +425,26 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('refreshBtn').addEventListener('click', loadProducts);
 
-  // фильтры
-  ['searchInput', 'priceFilter', 'tagFilter'].forEach(id => {
+  // платформа (ПК / Телефон)
+  document.querySelectorAll('.plat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.plat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid();
+    });
+  });
+
+  // фильтры (с debounce для поиска)
+  let _searchTimer = null;
+  const searchEl = document.getElementById('searchInput');
+  if (searchEl) {
+    searchEl.addEventListener('input', () => {
+      clearTimeout(_searchTimer);
+      _searchTimer = setTimeout(renderGrid, 150);
+    });
+  }
+  ['priceFilter', 'tagFilter'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.addEventListener('input', renderGrid);
     if (el) el.addEventListener('change', renderGrid);
   });
 
