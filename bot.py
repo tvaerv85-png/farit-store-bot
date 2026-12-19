@@ -174,6 +174,14 @@ def product_files_dir():
 # =============================================================================
 @bot.message_handler(commands=["start"])
 def cmd_start(m):
+    parts = (m.text or "").split()
+    if len(parts) > 1 and parts[1].upper() == PROMO_CODE:
+        global PROMO_ACTIVE
+        PROMO_ACTIVE = True
+        bot.send_message(m.chat.id,
+            "🎁 <b>Промокод активирован!</b>\n\n💚 Все товары бесплатно. Жми «🛒 Купить».")
+        return
+
     if not is_registered(m.from_user.id):
         # просим имя
         bot.send_message(
